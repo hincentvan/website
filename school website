@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VS Code EDU Website</title>
+
+    <!-- Embedded CSS for full layout -->
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            background: #1e1e1e;
+            color: #ddd;
+            font-family: "Segoe UI", sans-serif;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #252526;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            font-size: 18px;
+            background: #1e1e1e;
+            border-bottom: 1px solid #333;
+        }
+
+        .file-list {
+            flex: 1;
+            padding: 10px;
+        }
+
+        .file {
+            padding: 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .file:hover {
+            background: #3a3d41;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            height: 40px;
+            display: flex;
+            background: #1e1e1e;
+            border-bottom: 1px solid #333;
+        }
+
+        .tab {
+            padding: 10px 15px;
+            border-right: 1px solid #333;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: #252526;
+        }
+
+        #editor {
+            flex: 1;
+            width: 100%;
+        }
+
+        .statusbar {
+            height: 25px;
+            padding: 5px 10px;
+            background: #007acc;
+            color: white;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">Explorer</div>
+        <div class="file-list">
+            <div class="file" onclick="openFile('lesson1.js')">lesson1.js</div>
+            <div class="file" onclick="openFile('lesson2.html')">lesson2.html</div>
+            <div class="file" onclick="openFile('notes.txt')">notes.txt</div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="tabs" id="tabs"></div>
+        <div id="editor"></div>
+        <div class="statusbar">VS Code EDU — Ready</div>
+    </div>
+
+    <!-- Monaco Loader -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+
+    <!-- JS Logic: Monaco Integration + Tabs + File Loading -->
+    <script>
+        const fileContents = {
+            "lesson1.js": `// JavaScript Lesson 1\nconsole.log("Hello from lesson 1!");`,
+
+            "lesson2.html": `<!DOCTYPE html>\n<html>\n<head><title>Lesson 2</title></head>\n<body>\n<h1>Hello from Lesson 2!</h1>\n</body>\n</html>`,
+
+            "notes.txt": `These are your notes.`
+        };
+
+        let editor;
+        let openTabs = {};
+
+        require.config({ paths: { vs: "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs" }});
+
+        require(["vs/editor/editor.main"], function () {
+            editor = monaco.editor.create(document.getElementById("editor"), {
+                value: "// Select a file from the left sidebar to begin...",
+                language: "javascript",
+                theme: "vs-dark"
+            });
+        });
+
+        function openFile(fileName) {
+            // If tab isn’t open, create it
+            if (!openTabs[fileName]) {
+                const tab = document.createElement("div");
+                tab.className = "tab";
+                tab.textContent = fileName;
+                tab.onclick = () => switchTab(fileName);
+                document.getElementById("tabs").appendChild(tab);
+
+                openTabs[fileName] = tab;
+            }
+
+            switchTab(fileName);
+        }
+
+        function switchTab(fileName) {
+            // Set active tab
+            Object.values(openTabs).forEach(tab => tab.classList.remove("active"));
+            openTabs[fileName].classList.add("active");
+
+            // Load file content
+            editor.setValue(fileContents[fileName]);
+
+            // Auto-detect language
+            const ext = fileName.split('.').pop();
+            const langMap = { js: "javascript", html: "html", txt: "plaintext" };
+            monaco.editor.setModelLanguage(editor.getModel(), langMap[ext] || "plaintext");
+        }
+    </script>
+</body>
+</html>
